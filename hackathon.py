@@ -2,6 +2,7 @@
 #we start the searching from the bottom left by aligning a hexagons bottom left with it
 #with the bottom left to center distance we can find the center of the hexagon
 import json
+import math
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle,RegularPolygon
 import numpy as np
@@ -44,18 +45,18 @@ for die in data:
     for least_care_area in care_areas:
         if least_care_area in visited_care_areas:
             continue
-        initial_center = (round(least_care_area.x + side/2,6),round(least_care_area.y + side*(3**0.5)/2,6))
+        initial_center = (round(least_care_area.x + side/2,6),round(least_care_area.y + side*(math.sqrt(3))/2,6))
         visited.add(initial_center)
         hexagon_centers = [initial_center]
         while hexagon_centers:
             center = hexagon_centers.pop()
             #check if any of the hexagonal corners in any of the care areas
             center_x,center_y = center
-            children = [(center_x,center_y+(3**0.5)*side),(center_x+3*side/2,center_y+(3**0.5)*side/2),(center_x+3*side/2,center_y-(3**0.5)*side/2)]
+            children = [(center_x,center_y+(math.sqrt(3))*side),(center_x+3*side/2,center_y+(math.sqrt(3))*side/2),(center_x+3*side/2,center_y-(math.sqrt(3))*side/2)]
             for child_x,child_y in children:
                 cx,cy = round(child_x,6),round(child_y,6)
                 if (cx,cy) not in visited:
-                    corners = [(cx-side,cy),(cx+side,cy),(cx-side/2,cy+((3**0.5)*side/2)),(cx+side/2,cy+((3**0.5)*side/2)),(cx+side/2,cy-((3**0.5)*side/2)),(cx-side/2,cy-((3**0.5)*side/2))]
+                    corners = [(cx-side,cy),(cx+side,cy),(cx-side/2,cy+((math.sqrt(3))*side/2)),(cx+side/2,cy+((math.sqrt(3))*side/2)),(cx+side/2,cy-((math.sqrt(3))*side/2)),(cx-side/2,cy-((math.sqrt(3))*side/2))]
                     for corner in corners:
                         x,y = corner
                         for area in care_areas:
@@ -68,10 +69,11 @@ for die in data:
                     for area in care_areas:
                         for corner in area.corners:
                             x,y = corner
-                            if x>=corners[0][1] and x<= corners[1][1] and y<= corners[2][0] and y>=corners[4][0]:
+                            if x>=corners[0][0] and x<= corners[1][0] and y<= corners[2][1] and y>=corners[4][1]:
                                 if (cx,cy) not in visited:
                                     hexagon_centers.append((cx,cy))
                                     visited.add((cx,cy))
+                                    print(x,y)
                                 visited_care_areas.add(area)
     print(len(visited))
     all_testcase.append(list(visited))
@@ -86,7 +88,7 @@ for die in data:
         hexagon = RegularPolygon(
             xy=(cx, cy),
             numVertices=6,        # 6 sides for a hexagon
-            radius=(3**0.5)*side/2,           # Distance from center to each vertex
+            radius=(math.sqrt(3))*side/2,           # Distance from center to each vertex
             orientation=np.pi/6,
             facecolor='skyblue',
             edgecolor='navy',
